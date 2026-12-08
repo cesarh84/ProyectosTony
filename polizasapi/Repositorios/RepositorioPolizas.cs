@@ -25,7 +25,6 @@ namespace polizas_api.Repositorios
         {
             var poliza = await context.Polizas
                 .Include(x => x.Cliente)
-                .Include(x => x.Usuario)
                 .FirstOrDefaultAsync(x => x.Id == id);
             return poliza;
         }

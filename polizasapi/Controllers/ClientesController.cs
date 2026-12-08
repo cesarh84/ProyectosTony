@@ -31,7 +31,6 @@ namespace polizas_api.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IEnumerable<Cliente>> Get()
         {
             return await context.Clientes.ToListAsync();
