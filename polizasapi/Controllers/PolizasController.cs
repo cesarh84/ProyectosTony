@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using polizas_api.Datos;
+using polizas_api.DTOs;
 using polizas_api.Entidades;
 using polizas_api.Interfaces;
 using polizas_api.Servicios;
@@ -32,7 +33,7 @@ namespace polizas_api.Controllers
         }
 
         [HttpGet("{id:int}")] //api/polizas/id
-        public async Task<ActionResult<Poliza>> Get(int id)
+        public async Task<ActionResult<PolizasDTO>> Get(int id)
         {
             var poliza = await repositorioPolizas.ObtenerPolizas(id);   
             if (poliza == null)

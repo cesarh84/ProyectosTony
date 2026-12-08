@@ -42,7 +42,7 @@ builder.Services.AddAuthentication().AddJwtBearer(opciones =>
         ValidateAudience = false,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["llavejwt"]!)),
+        IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("llavejwt")!)),
         ClockSkew = TimeSpan.Zero
     };
 });

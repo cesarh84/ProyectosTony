@@ -21,12 +21,29 @@ namespace polizas_api.Repositorios
             this.servicioUsuarios = servicioUsuarios;
         }
 
-        public async Task<Poliza?> ObtenerPolizas(int id)
+        public async Task<PolizasDTO?> ObtenerPolizas(int id)
         {
-            var poliza = await context.Polizas
+            return await context.Polizas
                 .Include(x => x.Cliente)
+                .Select(p => new PolizasDTO
+                {
+                    Id = p.Id,
+                    NombrePoliza = p.PolizaNombre,
+                    ClienteId = p.ClienteId,
+                    Clientes = new List<ClienteCompletoDTO>
+                    {
+                        new ClienteCompletoDTO
+                        {
+                            Id = p.Cliente.Id,
+                            Nombre = p.Cliente.Nombre,
+                            Apellido = p.Cliente.Apellido,
+                            Email = p.Cliente.Email,
+                            Telefono = p.Cliente.Telefono
+                        }
+                    },
+                    UsuarioId = p.UsuarioId
+                })
                 .FirstOrDefaultAsync(x => x.Id == id);
-            return poliza;
         }
 
         public async Task<ActionResult> AgregarPoliza(Poliza poliza)
