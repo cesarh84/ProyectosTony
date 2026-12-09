@@ -43,6 +43,7 @@ namespace polizas_api.Repositorios
                     },
                     UsuarioId = p.UsuarioId
                 })
+                .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 

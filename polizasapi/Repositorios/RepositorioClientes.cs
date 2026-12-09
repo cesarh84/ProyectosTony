@@ -26,7 +26,7 @@ namespace polizas_api.Repositorios
             {
                 Id = c.Id,
                 NombreCompleto = mapper.Map<ClienteDTO>(c).NombreCompleto
-            }).ToListAsync();
+            }).AsNoTracking().ToListAsync();
         }
 
         public async Task<Cliente?> ObtenerClientes(int id, bool incluirPolizas)
@@ -35,11 +35,13 @@ namespace polizas_api.Repositorios
             {
                 var cliente = await context.Clientes
                     .Include(x => x.Polizas)
+                    .AsNoTracking()
                     .FirstOrDefaultAsync(x => x.Id == id);
                 return cliente;
             } else
             {
                 var cliente = await context.Clientes
+                    .AsNoTracking()
                     .FirstOrDefaultAsync(x => x.Id == id);
                 return cliente;
             }

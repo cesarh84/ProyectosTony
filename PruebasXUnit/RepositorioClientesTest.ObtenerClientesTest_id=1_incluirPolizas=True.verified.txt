@@ -1,0 +1,14 @@
+﻿{
+  Id: 1,
+  Nombre: Juan,
+  Apellido: Perez,
+  Email: test@gmail.com,
+  Telefono: 1234567890,
+  Polizas: [
+    {
+      Id: 1,
+      PolizaNombre: Poliza 1,
+      ClienteId: 1
+    }
+  ]
+}

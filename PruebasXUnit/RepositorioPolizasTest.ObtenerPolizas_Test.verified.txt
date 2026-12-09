@@ -1,0 +1,15 @@
+﻿{
+  Id: 1,
+  NombrePoliza: Poliza1,
+  ClienteId: 1,
+  Clientes: [
+    {
+      Id: 1,
+      Nombre: Cliente1,
+      Apellido: Apellido1,
+      Email: cliente1@example.com,
+      Telefono: 1234567890
+    }
+  ],
+  UsuarioId: usuario1
+}
