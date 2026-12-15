@@ -23,6 +23,9 @@ namespace polizas_api.Repositorios
 
         public async Task<PolizasDTO?> ObtenerPolizas(int id)
         {
+
+            var usuario = await servicioUsuarios.ObtenerUsuario();
+
             return await context.Polizas
                 .Include(x => x.Cliente)
                 .Select(p => new PolizasDTO
@@ -44,7 +47,7 @@ namespace polizas_api.Repositorios
                     UsuarioId = p.UsuarioId
                 })
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id && x.UsuarioId == usuario!.Id);
         }
 
         public async Task<ActionResult> AgregarPoliza(Poliza poliza)
@@ -86,11 +89,21 @@ namespace polizas_api.Repositorios
                 return new BadRequestObjectResult($"El cliente de la poliza id {poliza.Id} no existe");
             }
 
-            var usuario = await servicioUsuarios.ObtenerUsuario();
+            var polizaBusqueda = await context.Polizas.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+            if (polizaBusqueda == null)
+            {
+                return new NotFoundObjectResult("No se encontró la poliza con el id proporcionado.");
+            }
 
-            if (poliza.UsuarioId != usuario!.Id)
+            var usuario = await servicioUsuarios.ObtenerUsuario();
+            
+            if (polizaBusqueda!.UsuarioId != usuario!.Id)
             {
                 return new ForbidResult();
+            }
+            else
+            {
+                poliza.UsuarioId = usuario.Id;
             }
 
             context.Update(poliza);
@@ -100,7 +113,8 @@ namespace polizas_api.Repositorios
 
         public async Task<ActionResult> EliminarPoliza(int id)
         {
-            var registrosBorrados = await context.Polizas.Where(x => x.Id == id).ExecuteDeleteAsync();
+            var usuario = await servicioUsuarios.ObtenerUsuario();
+            var registrosBorrados = await context.Polizas.Where(x => x.Id == id && x.UsuarioId == usuario!.Id).ExecuteDeleteAsync();
             if (registrosBorrados == 0)
             {
                 return new NotFoundObjectResult("No se encontró la poliza con el id proporcionado.");
