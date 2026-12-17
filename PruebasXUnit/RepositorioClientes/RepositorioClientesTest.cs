@@ -1,11 +1,13 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using polizas_api.Controllers;
 using polizas_api.Datos;
 using polizas_api.Entidades;
 using polizas_api.Interfaces;
 using polizas_api.Repositorios;
+using polizas_api.Utilidades;
 using PruebasXUnit.Utilidades;
 using System;
 using System.Collections.Generic;
@@ -13,7 +15,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
-using Microsoft.EntityFrameworkCore;
 
 namespace PruebasXUnit
 {
@@ -25,6 +26,17 @@ namespace PruebasXUnit
             ApplicationDbContext context)
         {
             return new RepositorioClientes(Mock.Of<IMapper>(), context);
+        }
+
+        private static IMapper CrearMapper()
+        {
+            var configuration = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<AutoMapperProfiles>();
+            });
+
+            configuration.AssertConfigurationIsValid();
+            return configuration.CreateMapper();
         }
 
         private static Cliente CrearCliente(int id = 1)
@@ -239,6 +251,59 @@ namespace PruebasXUnit
 
             // Assert
             Assert.IsType<NotFoundResult>(resultado);
+        }
+
+        [Fact]
+        public async Task ObtenerClientesDTO_ConClientes_DevuelveTodosLosDTOConNombreCompleto()
+        {
+            // Arrange
+            await using var db = await SqliteDbUtilidades.CreateAsync();
+            var context = db.Context;
+
+            context.Clientes.AddRange(
+                CrearCliente(id: 1),
+                new Cliente
+                {
+                    Id = 2,
+                    Nombre = "Maria",
+                    Apellido = "Garcia",
+                    Email = "maria@example.com",
+                    Telefono = "0987654321"
+                });
+
+            await context.SaveChangesAsync();
+            context.ChangeTracker.Clear();
+
+            // En esta prueba usamos AutoMapper real, no un mock,
+            // porque estamos comprobando el mapeo Cliente -> ClienteDTO.
+            var repositorio = new RepositorioClientes(CrearMapper(), context);
+
+            // Act
+            var resultado = (await repositorio.ObtenerClientesDTO()).ToList();
+
+            // Assert
+            Assert.Equal(2, resultado.Count);
+
+            var juan = Assert.Single(resultado.Where(dto => dto.Id == 1));
+            Assert.Equal("Juan Perez", juan.NombreCompleto);
+
+            var maria = Assert.Single(resultado.Where(dto => dto.Id == 2));
+            Assert.Equal("Maria Garcia", maria.NombreCompleto);
+        }
+
+        [Fact]
+        public async Task ObtenerClientesDTO_SinClientes_DevuelveColeccionVacia()
+        {
+            // Arrange
+            await using var db = await SqliteDbUtilidades.CreateAsync();
+            var repositorio = new RepositorioClientes(CrearMapper(), db.Context);
+
+            // Act
+            var resultado = await repositorio.ObtenerClientesDTO();
+
+            // Assert
+            Assert.NotNull(resultado);
+            Assert.Empty(resultado);
         }
 
 
